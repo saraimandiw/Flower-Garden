@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>for Nethumi · a little garden</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #05070a;
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: #f0eef7;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+        }
+
+        .screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .glass-card {
+            background: rgba(20, 18, 35, 0.55);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 220, 240, 0.25);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 100, 150, 0.2);
+            padding: 2rem 2.2rem;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .typewriter {
+            font-size: 1.7rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            min-height: 5rem;
+            color: #ffe6f0;
+            text-shadow: 0 0 6px #ff9fbf;
+        }
+
+        .btn-glow {
+            background: rgba(255, 210, 225, 0.15);
+            border: 1px solid rgba(255, 180, 200, 0.6);
+            padding: 0.9rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-radius: 3rem;
+            color: #ffdfec;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-glow:hover, .btn-glow:active {
+            background: rgba(255, 180, 200, 0.35);
+            border-color: #ffb7cc;
+            transform: scale(1.02);
+        }
+
+        input, textarea {
+            background: rgba(10, 8, 20, 0.7);
+            border: 1px solid rgba(255, 200, 220, 0.5);
+            border-radius: 2rem;
+            padding: 0.8rem 1.2rem;
+            width: 100%;
+            margin: 0.8rem 0;
+            color: #ffecf0;
+            font-size: 1rem;
+            backdrop-filter: blur(4px);
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #ff9fbe;
+            box-shadow: 0 0 12px #ff90b0;
+        }
+
+        .liquid-bubble {
+            position: fixed;
+            background: rgba(12, 10, 28, 0.85);
+            backdrop-filter: blur(24px);
+            border-radius: 80px;
+            padding: 12px 28px;
+            color: #ffdbeb;
+            border: 1px solid rgba(255, 180, 200, 0.6);
+            z-index: 25;
+            pointer-events: none;
+            text-align: center;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,160,180,0.2);
+            white-space: nowrap;
+            font-size: 1rem;
+            transition: all 0.08s linear;
+            will-change: transform, left, top;
+            animation: bubblePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes bubblePulse {
+            0% { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,160,180,0.2); transform: scale(1);}
+            50% { box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 4px rgba(255,180,200,0.4); transform: scale(1.02);}
+            100% { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,160,180,0.2); transform: scale(1);}
+        }
+
+        .liquid-bubble.morph {
+            animation: bubbleMorph 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        @keyframes bubbleMorph {
+            0% { transform: scale(0.95); opacity: 0.7; border-radius: 100px; }
+            100% { transform: scale(1); opacity: 1; border-radius: 80px; }
+        }
+
+        /* AUTO MESSAGES - at TOP area (yellow circle) */
+        .auto-message {
+            position: fixed;
+            top: 14%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+            padding: 8px 20px;
+            font-size: 1.2rem;
+            text-align: center;
+            color: #ffe2f0;
+            text-shadow: 0 0 8px #ff9fbf;
+            pointer-events: none;
+            z-index: 22;
+            transition: opacity 0.4s ease;
+            white-space: nowrap;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(255, 180, 200, 0.7);
+            border-radius: 0;
+            backdrop-filter: none;
+            animation: sparkleText 2s ease-in-out infinite, gentleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes sparkleText {
+            0%, 100% { text-shadow: 0 0 4px #ff9fbf, 0 0 8px #ffb7cc; }
+            50% { text-shadow: 0 0 12px #ffb7cc, 0 0 20px #ff9fbf; }
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        @media (max-width: 650px) {
+            .liquid-bubble {
+                font-size: 0.8rem;
+                padding: 8px 20px;
+                white-space: normal;
+                max-width: 75%;
+                text-align: center;
+                line-height: 1.3;
+                border-radius: 60px;
+            }
+            .auto-message {
+                top: 10%;
+                font-size: 0.9rem;
+                white-space: normal;
+                width: 85%;
+                padding: 6px 12px;
+            }
+            .typewriter { font-size: 1.3rem; }
+            .btn-glow { padding: 0.7rem 1.5rem; font-size: 1rem; }
+        }
+
+        .msg-trigger-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 30;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 180, 200, 0.5);
+            padding: 10px 18px;
+            border-radius: 40px;
+            color: #ffdfec;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .msg-trigger-btn:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="gardenCanvas"></canvas>
+
+<div id="screen1" class="screen">
+    <div class="glass-card">
+        <div class="typewriter" id="typewriterText"></div>
+        <button class="btn-glow" id="continueBtn">Continue →</button>
+    </div>
+</div>
+
+<div id="screen2" class="screen hidden">
+    <div class="glass-card">
+        <h2 style="font-weight: 400; margin-bottom: 0.7rem;">🌸Before you enter</h2>
+        <p style="opacity:0.8; margin-bottom: 1.2rem;">only one person should be here 💜</p>
+        <input type="password" id="passwordInput" placeholder="your secret key" autocomplete="off">
+        <button class="btn-glow" id="unlockBtn">unlock garden →</button>
+        <p id="passError" style="color:#ffb0b0; font-size:0.8rem; margin-top:12px;"></p>
+    </div>
+</div>
+
+<div id="liquidBubble" class="liquid-bubble" style="opacity:0; left: -100px; top: -100px;"></div>
+<div id="autoMsgContainer" class="auto-message" style="opacity:0;"></div>
+
+<script>
+    (function(){
+        // ---------- CONFIG ----------
+        const CORRECT_PW = "Nethumi0211";
+        const SHEET_URL = "https://script.google.com/macros/s/AKfycbzHrH1FIEfPj872l6WnpvZe7NGbeDLa5qpxHi9Yd6Cr3tJsf_fD6GTvZ9zIAv9zbtlq/exec";
+
+        const screen1 = document.getElementById('screen1');
+        const screen2 = document.getElementById('screen2');
+        const continueBtn = document.getElementById('continueBtn');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const passwordInput = document.getElementById('passwordInput');
+        const passErrorSpan = document.getElementById('passError');
+        const bubble = document.getElementById('liquidBubble');
+
+        let gardenActive = false;
+        let currentFlowerId = null;
+        let autoMsgInterval = null;
+        let currentBubbleText = "";
+        let targetX = -100, targetY = -100;
+        let currentX = -100, currentY = -100;
+        let hasTrackedVisit = false;
+
+        const canvas = document.getElementById('gardenCanvas');
+        let ctx = canvas.getContext('2d');
+        let width, height;
+        let flowers = [];
+        let particles = [];
+        let time = 0;
+
+        const autoMessagesList = [
+            "🥰 I'm lucky to have you 🥰",
+            "💫 So glad we're best friends 💫",
+            "🌸 Everything will be okay 🌸",
+            "🌙 Don't forget how special you are 🌙",
+            "💖 I just want to fix your day 💖",
+            "✨ You matter more than you think ✨",
+            "🌷 You deserve good things 🌷"
+        ];
+        let currentAutoMsgIdx = 0;
+
+        const hoverMessages = [
+            "You have the prettiest smile ✨",
+            "Thank you for existing 💜",
+            "I wish you could see yourself the way I see you 🌸",
+            "Your eyes are absolutely stunning 🌟",
+            "You're never alone 🤍",
+            "Your heart is so beautiful 💗"
+        ];
+
+        const introLines = ["Hey...", "Are you okay ?", "Feeling a little overwhelmed lately ?", "I made something for you..."];
+        let lineIndex = 0, charIndex = 0;
+        let typewriterDiv = document.getElementById('typewriterText');
+        function typeNext() {
+            if (lineIndex >= introLines.length) return;
+            let currentLine = introLines[lineIndex];
+            if (charIndex < currentLine.length) {
+                typewriterDiv.innerHTML = currentLine.substring(0, charIndex+1) + (charIndex === currentLine.length-1 ? '' : '|');
+                charIndex++;
+                setTimeout(typeNext, 70);
+            } else {
+                typewriterDiv.innerHTML = currentLine;
+                charIndex = 0;
+                lineIndex++;
+                if (lineIndex < introLines.length) {
+                    setTimeout(() => {
+                        typewriterDiv.innerHTML += '<br>';
+                        typeNext();
+                    }, 500);
+                }
+            }
+        }
+        typeNext();
+
+        continueBtn.onclick = () => {
+            screen1.classList.add('hidden');
+            screen2.classList.remove('hidden');
+        };
+
+        async function trackVisit() {
+            if (hasTrackedVisit) return;
+            hasTrackedVisit = true;
+            
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            const device = isMobile ? "Mobile" : "Desktop";
+            
+            let browser = "Unknown";
+            const ua = navigator.userAgent;
+            if (ua.indexOf("Chrome") > -1) browser = "Chrome";
+            else if (ua.indexOf("Safari") > -1) browser = "Safari";
+            else if (ua.indexOf("Firefox") > -1) browser = "Firefox";
+            else if (ua.indexOf("Edge") > -1) browser = "Edge";
+            
+            const screenSize = `${window.innerWidth}x${window.innerHeight}`;
+            
+            let visitNum = 1;
+            const stored = localStorage.getItem('garden_visit_count');
+            if (stored) visitNum = parseInt(stored) + 1;
+            localStorage.setItem('garden_visit_count', visitNum);
+            
+            const visitData = {
+                action: "trackVisit",
+                visitNumber: visitNum,
+                device: device,
+                browser: browser,
+                screenSize: screenSize
+            };
+            
+            try {
+                await fetch(SHEET_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(visitData)
+                });
+                console.log("Visit tracked");
+            } catch(e) {}
+        }
+
+        unlockBtn.onclick = () => {
+            if (passwordInput.value === CORRECT_PW) {
+                screen2.classList.add('hidden');
+                trackVisit();
+                startGardenAndScreens();
+            } else {
+                passErrorSpan.innerText = "not this time 💔 try again";
+            }
+        };
+
+        function smoothFollowLoop() {
+            if (!gardenActive) return;
+            currentX += (targetX - currentX) * 0.25;
+            currentY += (targetY - currentY) * 0.2;
+            
+            if (bubble.style.opacity === '1') {
+                bubble.style.left = Math.round(currentX - bubble.offsetWidth / 2) + 'px';
+                bubble.style.top = Math.round(currentY - bubble.offsetHeight - 8) + 'px';
+            }
+            requestAnimationFrame(smoothFollowLoop);
+        }
+
+        function showBubbleMessage(text, x, y) {
+            if (!gardenActive) return;
+            if (currentBubbleText !== text) {
+                bubble.classList.add('morph');
+                setTimeout(() => bubble.classList.remove('morph'), 300);
+            }
+            currentBubbleText = text;
+            bubble.innerText = text;
+            
+            let newTargetX = x;
+            let newTargetY = y - 45;
+            
+            const maxLeft = window.innerWidth - 80;
+            const minLeft = 40;
+            const maxTop = window.innerHeight - 100;
+            const minTop = 60;
+            newTargetX = Math.min(maxLeft, Math.max(minLeft, newTargetX));
+            newTargetY = Math.min(maxTop, Math.max(minTop, newTargetY));
+            
+            targetX = newTargetX;
+            targetY = newTargetY;
+            
+            if (bubble.style.opacity !== '1') {
+                bubble.style.opacity = '1';
+                currentX = targetX;
+                currentY = targetY;
+                bubble.style.left = (targetX - bubble.offsetWidth / 2) + 'px';
+                bubble.style.top = (targetY - bubble.offsetHeight - 8) + 'px';
+            }
+            
+            if (window.innerWidth <= 768) {
+                if (window.bubbleTimeout) clearTimeout(window.bubbleTimeout);
+                window.bubbleTimeout = setTimeout(() => {
+                    if (currentFlowerId === null) bubble.style.opacity = '0';
+                }, 2500);
+            }
+        }
+
+        function hideBubbleMessage() {
+            if (window.innerWidth > 768) {
+                bubble.style.opacity = '0';
+                currentFlowerId = null;
+            } else {
+                if (window.bubbleTimeout) clearTimeout(window.bubbleTimeout);
+                window.bubbleTimeout = setTimeout(() => {
+                    if (currentFlowerId === null) bubble.style.opacity = '0';
+                }, 500);
+            }
+        }
+
+        function startGardenAndScreens() {
+            if (gardenActive) return;
+            gardenActive = true;
+            resizeCanvas();
+            initFlowersAndParticles();
+            animateGarden();
+            smoothFollowLoop();
+
+            function showNextAutoMsg() {
+                const msgDiv = document.getElementById('autoMsgContainer');
+                msgDiv.style.opacity = '0';
+                setTimeout(() => {
+                    msgDiv.innerText = autoMessagesList[currentAutoMsgIdx % autoMessagesList.length];
+                    msgDiv.style.opacity = '1';
+                    currentAutoMsgIdx++;
+                    setTimeout(() => {
+                        if (msgDiv.style.opacity === '1') msgDiv.style.opacity = '0';
+                    }, 5000);
+                }, 200);
+            }
+            showNextAutoMsg();
+            autoMsgInterval = setInterval(showNextAutoMsg, 8500);
+
+            const msgBtn = document.createElement('button');
+            msgBtn.innerText = "🌿 There's something I'd like to ask...";
+            msgBtn.className = "msg-trigger-btn";
+            document.body.appendChild(msgBtn);
+            msgBtn.onclick = () => showMessageModal();
+        }
+
+        function showMessageModal() {
+            if (document.getElementById('dynamicMsgModal')) return;
+            const modalBack = document.createElement('div');
+            modalBack.id = 'dynamicMsgModal';
+            modalBack.style.position = 'fixed';
+            modalBack.style.top = '0';
+            modalBack.style.left = '0';
+            modalBack.style.width = '100%';
+            modalBack.style.height = '100%';
+            modalBack.style.backgroundColor = 'rgba(0,0,0,0.8)';
+            modalBack.style.backdropFilter = 'blur(12px)';
+            modalBack.style.zIndex = '100';
+            modalBack.style.display = 'flex';
+            modalBack.style.alignItems = 'center';
+            modalBack.style.justifyContent = 'center';
+
+            const card = document.createElement('div');
+            card.className = 'glass-card';
+            card.style.maxWidth = '450px';
+            card.style.width = '90%';
+            card.innerHTML = `
+                <h3 style="margin-bottom: 1rem;">🌸 If anything is bothering you...</h3>
+                <p style="margin-bottom: 1rem;">Or if there's anything you'd like to tell me — I'm listening.</p>
+                <textarea id="secretMessage" rows="4" placeholder="your words here... 🤍" style="resize: none;"></textarea>
+                <button id="submitMsgBtn" class="btn-glow" style="margin-top: 0.5rem;">send to the stars ✨</button>
+                <button id="closeModalBtn" style="background:none; border:none; color:#ffbfd0; margin-top: 12px; cursor:pointer;">close</button>
+            `;
+            modalBack.appendChild(card);
+            document.body.appendChild(modalBack);
+
+            document.getElementById('submitMsgBtn').onclick = async () => {
+                const msg = document.getElementById('secretMessage').value.trim();
+                if (!msg) return;
+                try {
+                    await fetch(SHEET_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: msg })
+                    });
+                    modalBack.remove();
+                    showFinalEnding();
+                } catch(e) {
+                    modalBack.remove();
+                    showFinalEnding();
+                }
+            };
+            document.getElementById('closeModalBtn').onclick = () => modalBack.remove();
+        }
+
+        function showFinalEnding() {
+            if (document.getElementById('endingScreen')) return;
+            const endingDiv = document.createElement('div');
+            endingDiv.id = 'endingScreen';
+            endingDiv.style.position = 'fixed';
+            endingDiv.style.top = '0';
+            endingDiv.style.left = '0';
+            endingDiv.style.width = '100%';
+            endingDiv.style.height = '100%';
+            endingDiv.style.backgroundColor = 'rgba(0,0,0,0.85)';
+            endingDiv.style.backdropFilter = 'blur(12px)';
+            endingDiv.style.zIndex = '200';
+            endingDiv.style.display = 'flex';
+            endingDiv.style.alignItems = 'center';
+            endingDiv.style.justifyContent = 'center';
+            endingDiv.innerHTML = `
+                <div class="glass-card" style="text-align:center;">
+                    <h2>🌸 thank you for telling me 🤍</h2>
+                    <p style="margin: 1rem 0;">Take care of yourself.<br>And don't forget to smile.</p>
+                    <div style="font-size: 2rem;">✨</div>
+                </div>
+            `;
+            document.body.appendChild(endingDiv);
+            setTimeout(() => {
+                endingDiv.style.opacity = '0';
+                setTimeout(() => endingDiv.remove(), 1000);
+            }, 5000);
+        }
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        // FIXED: Stems now properly reach the GROUND (bottom of canvas)
+        function initFlowersAndParticles() {
+            flowers = [];
+            const count = 7;
+            const groundY = height - 25; // bottom anchor point for stems (touches bottom)
+            
+            for (let i=0; i<count; i++) {
+                let x = width * (0.2 + (i / count) * 0.65);
+                // Flower head Y position (higher on screen = taller flower)
+                let flowerHeadY = groundY - (80 + Math.random() * 70);
+                // Ensure flower doesn't go too high (stays visible)
+                flowerHeadY = Math.max(flowerHeadY, height * 0.25);
+                // Stem length = distance from ground to flower head
+                let stemLength = groundY - flowerHeadY;
+                
+                flowers.push({
+                    id: i,
+                    x: x,
+                    y: flowerHeadY,
+                    stemLength: stemLength,
+                    size: 16 + Math.random() * 12,
+                    anglePhase: Math.random() * Math.PI * 2,
+                    color: `hsl(${320 + Math.random() * 35}, 75%, 68%)`,
+                    bloom: 0,
+                    hoverMsg: hoverMessages[i % hoverMessages.length]
+                });
+            }
+            
+            particles = [];
+            for (let i=0;i<70;i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5)*0.35,
+                    vy: (Math.random() - 0.5)*0.2 - 0.15,
+                    size: 2 + Math.random() * 4,
+                });
+            }
+        }
+
+        function drawStem(x, y, length, sway) {
+            const groundY = y + length; // where stem meets ground
+            const flowerY = y; // flower head position
+            
+            ctx.beginPath();
+            // Control points for curved stem
+            const cp1x = x + Math.sin(sway) * 10;
+            const cp1y = groundY - length * 0.35;
+            const cp2x = x + Math.sin(sway) * 6;
+            const cp2y = groundY - length * 0.7;
+            
+            ctx.moveTo(x, groundY);
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x + Math.sin(sway)*2, flowerY);
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#6e8f52';
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.stroke();
+            
+            // Draw leaf
+            ctx.beginPath();
+            const leafX = x + Math.sin(sway) * 7 + 2;
+            const leafY = groundY - length * 0.45;
+            ctx.ellipse(leafX, leafY, 6, 8, sway * 0.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#8bb56a';
+            ctx.fill();
+            
+            // Small grass tuft at base
+            ctx.beginPath();
+            ctx.moveTo(x - 6, groundY);
+            ctx.lineTo(x - 2, groundY - 8);
+            ctx.lineTo(x, groundY);
+            ctx.fillStyle = '#5a7a3e';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x + 4, groundY);
+            ctx.lineTo(x + 8, groundY - 6);
+            ctx.lineTo(x + 2, groundY);
+            ctx.fill();
+        }
+
+        function drawFlower(x, y, size, color, bloomFactor) {
+            ctx.save();
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = 'rgba(255,150,180,0.6)';
+            let petalNum = 6;
+            for (let i=0;i<petalNum;i++) {
+                let angle = (i / petalNum) * Math.PI * 2 + time*0.4;
+                let px = x + Math.cos(angle) * size * 0.7 * bloomFactor;
+                let py = y + Math.sin(angle) * size * 0.65 * bloomFactor;
+                ctx.beginPath();
+                ctx.ellipse(px, py, size*0.55, size*0.7, angle, 0, Math.PI*2);
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.arc(x, y, size*0.38, 0, Math.PI*2);
+            ctx.fillStyle = '#FFE087';
+            ctx.fill();
+            
+            // Add small center dots
+            for (let i=0;i<8;i++) {
+                let a = (i/8)*Math.PI*2;
+                ctx.beginPath();
+                ctx.arc(x + Math.cos(a)*size*0.2, y + Math.sin(a)*size*0.2, size*0.08, 0, Math.PI*2);
+                ctx.fillStyle = '#ffcc66';
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            for (let p of particles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x<0) p.x = width;
+                if (p.x>width) p.x=0;
+                if (p.y<0) p.y = height;
+                if (p.y>height) p.y=0;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(255, 200, 150, ${0.5+Math.sin(time+p.x)*0.2})`;
+                ctx.fill();
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = 'rgba(255,180,150,0.5)';
+            }
+        }
+
+        function getFlowerAtPoint(px, py) {
+            for (let f of flowers) {
+                let dx = px - f.x;
+                let dy = py - f.y;
+                if (Math.abs(dx) < 40 && Math.abs(dy) < 50) return f;
+            }
+            return null;
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            if (!gardenActive) return;
+            const flower = getFlowerAtPoint(e.clientX, e.clientY);
+            if (flower) {
+                currentFlowerId = flower.id;
+                showBubbleMessage(flower.hoverMsg, e.clientX, e.clientY);
+            } else if (currentFlowerId !== null) {
+                currentFlowerId = null;
+                hideBubbleMessage();
+            }
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!gardenActive) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const canvasX = (touch.clientX - rect.left) * scaleX;
+            const canvasY = (touch.clientY - rect.top) * scaleY;
+            const flower = getFlowerAtPoint(canvasX, canvasY);
+            if (flower) {
+                currentFlowerId = flower.id;
+                showBubbleMessage(flower.hoverMsg, touch.clientX, touch.clientY);
+            } else if (currentFlowerId !== null) {
+                currentFlowerId = null;
+                hideBubbleMessage();
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (!gardenActive) return;
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const canvasX = (touch.clientX - rect.left) * scaleX;
+            const canvasY = (touch.clientY - rect.top) * scaleY;
+            const flower = getFlowerAtPoint(canvasX, canvasY);
+            if (flower) {
+                currentFlowerId = flower.id;
+                showBubbleMessage(flower.hoverMsg, touch.clientX, touch.clientY);
+            }
+        });
+
+        function animateGarden() {
+            if (!gardenActive) return;
+            ctx.clearRect(0,0,width,height);
+            const grad = ctx.createLinearGradient(0,0,0,height);
+            grad.addColorStop(0, '#0b0712');
+            grad.addColorStop(1, '#171223');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0,0,width,height);
+            time += 0.02;
+            for (let f of flowers) {
+                if (f.bloom < 1) f.bloom += 0.012;
+                let sway = Math.sin(time * 1.2 + f.anglePhase) * 3.5;
+                drawStem(f.x, f.y, f.stemLength, sway);
+                drawFlower(f.x + sway*0.2, f.y - 4, f.size, f.color, Math.min(1, f.bloom));
+            }
+            drawParticles();
+            requestAnimationFrame(animateGarden);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            if (gardenActive) initFlowersAndParticles();
+        });
+    })();
+</script>
+</body>
+</html>
